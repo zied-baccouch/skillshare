@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Échange avec {{ other.profile.display_name }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px">
+  <nav class="small mb-2"><a href="{% url 'exchanges:list' %}">Mes échanges</a> / #{{ exchange.pk }}</nav>
+  <div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <h1 class="h4 fw-bold mb-0">Échange avec <a href="{% url 'users:profile' other.username %}">{{ other.profile.display_name }}</a></h1>
+      <span class="badge fs-6 bg-{{ exchange.status_color }}">{{ exchange.get_status_display }}</span>
+    </div>
+
+    <div class="row g-3 align-items-center text-center my-2">
+      <div class="col-md-5">
+        <div class="bg-brand-soft rounded p-3">
+          {% include "partials/avatar.html" with u=exchange.sender size=48 %}
+          <div class="fw-semibold mt-2">{{ exchange.sender.profile.display_name }}</div>
+          <div class="small text-muted">enseigne</div>
+          <span class="skill-chip offer">{{ exchange.offered_skill }}</span>
+        </div>
+      </div>
+      <div class="col-md-2 fs-2 text-brand"><i class="bi bi-arrow-left-right"></i></div>
+      <div class="col-md-5">
+        <div class="bg-brand-soft rounded p-3">
+          {% include "partials/avatar.html" with u=exchange.receiver size=48 %}
+          <div class="fw-semibold mt-2">{{ exchange.receiver.profile.display_name }}</div>
+          <div class="small text-muted">enseigne</div>
+          <span class="skill-chip offer">{{ exchange.requested_skill }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if exchange.message %}
+    <div class="mt-3"><div class="small text-muted">Message de {{ exchange.sender.username }} · {{ exchange.created_at|date:"d/m/Y H:i" }}</div>
+      <blockquote class="border-start border-3 ps-3 mb-0">{{ exchange.message|linebreaksbr }}</blockquote></div>
+    {% endif %}
+    {% if exchange.response_message %}
+    <div class="mt-3"><div class="small text-muted">Réponse de {{ exchange.receiver.username }} · {{ exchange.responded_at|date:"d/m/Y H:i" }}</div>
+      <blockquote class="border-start border-3 ps-3 mb-0">{{ exchange.response_message|linebreaksbr }}</blockquote></div>
+    {% endif %}
+
+    {# ---- Actions ---- #}
+    <div class="mt-4 pt-3 border-top">
+      {% if exchange.status == "pending" and exchange.receiver == user %}
+        <form method="post" class="row g-2 align-items-end">
+          {% csrf_token %}
+          <div class="col-md-8">{{ response_form.response_message }}</div>
+          <div class="col-md-4 d-flex gap-2">
+            <button formaction="{% url 'exchanges:accept' exchange.pk %}" class="btn btn-success flex-fill"><i class="bi bi-check-lg"></i> Accepter</button>
+            <button formaction="{% url 'exchanges:decline' exchange.pk %}" class="btn btn-outline-danger flex-fill"><i class="bi bi-x-lg"></i> Refuser</button>
+          </div>
+        </form>
+      {% elif exchange.status == "pending" %}
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-muted"><i class="bi bi-hourglass-split"></i> En attente de la réponse de {{ other.profile.display_name }}.</span>
+          <form method="post" action="{% url 'exchanges:cancel' exchange.pk %}" data-confirm="Annuler cette demande ?">{% csrf_token %}
+            <button class="btn btn-outline-secondary btn-sm">Annuler la demande</button></form>
+        </div>
+      {% elif exchange.status == "accepted" %}
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{% url 'learning_sessions:create' exchange.pk %}" class="btn btn-brand"><i class="bi bi-calendar-plus me-1"></i>Planifier une séance</a>
+          <a href="{% url 'chat:start' other.username %}" class="btn btn-soft"><i class="bi bi-chat-dots me-1"></i>Discuter avec {{ other.first_name|default:other.username }}</a>
+          <form method="post" action="{% url 'exchanges:complete' exchange.pk %}" data-confirm="Marquer cet échange comme terminé ?">{% csrf_token %}
+            <button class="btn btn-outline-primary"><i class="bi bi-flag me-1"></i>Marquer comme terminé</button></form>
+          <form method="post" action="{% url 'exchanges:cancel' exchange.pk %}" data-confirm="Annuler cet échange ?">{% csrf_token %}
+            <button class="btn btn-outline-secondary">Annuler l'échange</button></form>
+        </div>
+      {% else %}
+        <span class="text-muted small me-2">Cet échange est clos.</span>
+        {% if exchange.status == "completed" %}<a href="{% url 'chat:start' other.username %}" class="btn btn-soft btn-sm"><i class="bi bi-chat-dots me-1"></i>Discuter</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-event me-1"></i>Séances</h2>
+    {% for s in sessions %}
+      {% include "learning_sessions/_session_row.html" %}
+    {% empty %}
+      <p class="text-muted small mb-0">Aucune séance planifiée{% if exchange.status == "accepted" %} — proposez une date à {{ other.profile.display_name }} !{% else %}.{% endif %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

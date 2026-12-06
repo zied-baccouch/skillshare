@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card no-reveal w-100 mx-auto" style="max-width:960px" data-reveal>
+    <div class="row g-0">
+      {% include "users/_auth_side.html" with side_title="Heureux de vous revoir 👋" side_text="Vos amis, vos séances et vos échanges vous attendent." %}
+      <div class="col-lg-7 p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">Connexion</h1>
+        <p class="text-muted mb-4">Entrez vos identifiants pour continuer.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-brand w-100 py-2 mt-2">Se connecter <i class="bi bi-arrow-right ms-1"></i></button>
+        </form>
+        <p class="text-center small mt-4 mb-0">Pas encore de compte ? <a href="{% url 'users:signup' %}" class="fw-semibold">Créer un compte</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

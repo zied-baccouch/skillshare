@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-reveal>
+        <span class="eyebrow mb-3"><i class="bi bi-stars"></i> 100 % gratuit · entre étudiants</span>
+        <h1 class="mb-3">Échangez vos talents.<br>Apprenez <span class="text-gradient rotating-word" data-words="Python,Photoshop,la guitare,l'anglais,Excel,Figma"></span></h1>
+        <p class="lead text-muted mb-4">Vous maîtrisez une compétence ? Quelqu'un rêve de l'apprendre — et peut vous enseigner la sienne en retour.
+          SkillShare trouve ces correspondances pour vous.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{% url 'users:signup' %}" class="btn btn-brand btn-lg px-4">Commencer maintenant <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="{% url 'skills:explore' %}" class="btn btn-outline-brand btn-lg px-4">Explorer</a>
+        </div>
+        <div class="d-flex align-items-center gap-3 mt-4 small text-muted">
+          <div class="d-flex">
+            {% for i in "ASYLM" %}<span class="avatar avatar-initials rounded-circle" style="width:34px;height:34px;font-size:.8rem;margin-left:{% if forloop.first %}0{% else %}-10px{% endif %}">{{ i }}</span>{% endfor %}
+          </div>
+          Rejoint par <strong class="text-body">{{ user_count }}</strong> membre{{ user_count|pluralize }}
+        </div>
+      </div>
+
+      <div class="col-lg-6 position-relative d-none d-md-block" data-reveal>
+        <span class="skill-chip offer floating-chip" style="top:-10px;left:0;animation-delay:-1s"><i class="bi bi-code-slash"></i> Python</span>
+        <span class="skill-chip want floating-chip" style="bottom:20px;right:-10px;animation-delay:-2.5s"><i class="bi bi-palette"></i> Photoshop</span>
+        <div class="card hero-card p-4 mx-auto" style="max-width:420px">
+          <div class="d-flex align-items-center gap-3">
+            <span class="avatar avatar-initials rounded-circle" style="width:52px;height:52px">AM</span>
+            <div class="flex-grow-1"><strong>Amine</strong><div class="small text-muted">enseigne <span class="skill-chip offer m-0">Python</span></div></div>
+            <span class="badge bg-success-subtle text-success-emphasis">Match 100 %</span>
+          </div>
+          <div class="text-center my-3"><span class="feature-icon"><i class="bi bi-arrow-down-up"></i></span></div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="avatar avatar-initials rounded-circle" style="width:52px;height:52px;background:linear-gradient(135deg,#ec4899,#f59e0b)">SL</span>
+            <div><strong>Sarra</strong><div class="small text-muted">enseigne <span class="skill-chip offer m-0">Photoshop</span></div></div>
+          </div>
+          <hr>
+          <div class="chat-msg theirs mb-1" style="max-width:100%"><div class="bubble small">Salut ! On commence mardi ? 😊</div></div>
+          <div class="chat-msg mine" style="max-width:100%"><div class="bubble small">Parfait, 18h en visio 🚀</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="card p-4 p-lg-5 mb-5" style="margin-top:-3rem">
+    <div class="row text-center g-4">
+      <div class="col-md-4"><div class="stat-number text-gradient" data-count="{{ user_count }}">0</div><div class="text-muted mt-1">membres actifs</div></div>
+      <div class="col-md-4"><div class="stat-number text-gradient" data-count="{{ skill_count }}">0</div><div class="text-muted mt-1">compétences partagées</div></div>
+      <div class="col-md-4"><div class="stat-number text-gradient" data-count="{{ exchange_count }}">0</div><div class="text-muted mt-1">échanges en cours</div></div>
+    </div>
+  </div>
+
+  <div class="text-center mb-4" data-reveal>
+    <span class="eyebrow mb-2">Comment ça marche</span>
+    <h2 class="fw-bold">Quatre étapes pour apprendre ensemble</h2>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3"><div class="card card-hover h-100 p-4"><span class="feature-icon mb-3"><i class="bi bi-person-plus"></i></span>
+      <h3 class="h6 fw-bold">1. Créez votre profil</h3><p class="small text-muted mb-0">Indiquez ce que vous maîtrisez et ce que vous voulez apprendre.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card card-hover h-100 p-4"><span class="feature-icon mb-3" style="background:#fef3c7;color:#d97706"><i class="bi bi-stars"></i></span>
+      <h3 class="h6 fw-bold">2. Trouvez un partenaire</h3><p class="small text-muted mb-0">Nos correspondances automatiques vous proposent les meilleurs échanges.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card card-hover h-100 p-4"><span class="feature-icon mb-3" style="background:#fce7f3;color:#db2777"><i class="bi bi-chat-heart"></i></span>
+      <h3 class="h6 fw-bold">3. Devenez amis</h3><p class="small text-muted mb-0">Une fois l'échange accepté, discutez librement dans votre messagerie.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="card card-hover h-100 p-4"><span class="feature-icon mb-3" style="background:#dcfce7;color:#16a34a"><i class="bi bi-calendar-check"></i></span>
+      <h3 class="h6 fw-bold">4. Apprenez ensemble</h3><p class="small text-muted mb-0">Planifiez vos séances, échangez pendant la séance, puis évaluez.</p></div></div>
+  </div>
+
+  {% if popular_skills %}
+  <div class="mt-5" data-reveal>
+    <h2 class="h4 fw-bold mb-3"><i class="bi bi-fire text-danger me-1"></i>Compétences populaires</h2>
+    {% for skill in popular_skills %}
+    <a href="{% url 'skills:detail' skill.pk %}" class="skill-chip offer">{{ skill.name }} <span class="badge bg-white text-success">{{ skill.total }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="cta-band p-5 mt-5 text-center" data-reveal>
+    <div class="position-relative">
+      <h2 class="fw-bold mb-2">Prêt à partager ce que vous savez ?</h2>
+      <p class="mb-4 opacity-75">L'inscription prend moins d'une minute.</p>
+      <a href="{% url 'users:signup' %}" class="btn btn-light btn-lg px-4 fw-bold text-brand">Créer mon compte gratuit</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

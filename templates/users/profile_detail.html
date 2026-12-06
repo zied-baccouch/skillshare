@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.profile.display_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card p-4 text-center">
+        <div class="mx-auto mb-3">{% include "partials/avatar.html" with u=profile_user size=110 %}</div>
+        <h1 class="h4 fw-bold mb-0">{{ profile_user.profile.display_name }}</h1>
+        <div class="text-muted">@{{ profile_user.username }}</div>
+        <div class="my-2">{% include "partials/rating.html" with u=profile_user %}</div>
+        <ul class="list-unstyled small text-muted text-start mt-3">
+          {% if profile_user.profile.city %}<li class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ profile_user.profile.city }}</li>{% endif %}
+          {% if profile_user.profile.university %}<li class="mb-1"><i class="bi bi-mortarboard me-2"></i>{{ profile_user.profile.university }}</li>{% endif %}
+          <li class="mb-1"><i class="bi bi-calendar3 me-2"></i>Membre depuis {{ profile_user.date_joined|date:"F Y" }}</li>
+          <li><i class="bi bi-check2-circle me-2"></i>{{ completed_count }} échange{{ completed_count|pluralize }} terminé{{ completed_count|pluralize }}</li>
+        </ul>
+        {% if user == profile_user %}
+          <a href="{% url 'users:profile_edit' %}" class="btn btn-outline-brand w-100"><i class="bi bi-pencil me-1"></i>Modifier mon profil</a>
+        {% elif user.is_authenticated %}
+          {% if is_friend %}
+          <div class="mb-2"><span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-people-fill me-1"></i>Vous êtes amis</span></div>
+          <a href="{% url 'chat:start' profile_user.username %}" class="btn btn-brand w-100 mb-2"><i class="bi bi-chat-dots me-1"></i>Discuter</a>
+          <a href="{% url 'exchanges:create' profile_user.username %}" class="btn btn-outline-brand w-100"><i class="bi bi-send me-1"></i>Nouvel échange</a>
+          {% else %}
+          <a href="{% url 'exchanges:create' profile_user.username %}" class="btn btn-brand w-100"><i class="bi bi-send me-1"></i>Proposer un échange</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-brand w-100">Connectez-vous pour échanger</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      {% if profile_user.profile.bio %}
+      <div class="card p-4 mb-4"><h2 class="h6 text-uppercase text-muted">À propos</h2><p class="mb-0">{{ profile_user.profile.bio|linebreaksbr }}</p></div>
+      {% endif %}
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted"><i class="bi bi-mortarboard text-success me-1"></i>Peut enseigner</h2>
+            {% for us in offered %}
+            <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+              <div><a href="{% url 'skills:detail' us.skill.pk %}" class="fw-semibold text-decoration-none">{{ us.skill.name }}</a>
+                {% if us.description %}<div class="small text-muted">{{ us.description|truncatechars:90 }}</div>{% endif %}</div>
+              <span class="badge bg-success-subtle text-success-emphasis">{{ us.get_level_display }}</span>
+            </div>
+            {% empty %}<p class="text-muted small mb-0">Aucune compétence renseignée.</p>{% endfor %}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted"><i class="bi bi-book text-warning me-1"></i>Veut apprendre</h2>
+            {% for us in wanted %}
+            <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+              <div><a href="{% url 'skills:detail' us.skill.pk %}" class="fw-semibold text-decoration-none">{{ us.skill.name }}</a>
+                {% if us.description %}<div class="small text-muted">{{ us.description|truncatechars:90 }}</div>{% endif %}</div>
+              <span class="badge bg-warning-subtle text-warning-emphasis">{{ us.get_level_display }}</span>
+            </div>
+            {% empty %}<p class="text-muted small mb-0">Aucune compétence renseignée.</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h2 class="h6 text-uppercase text-muted mb-3">Avis reçus</h2>
+        {% for review in reviews %}
+        <div class="d-flex gap-3 border-bottom py-3">
+          {% include "partials/avatar.html" with u=review.reviewer size=40 %}
+          <div>
+            <div><strong>{{ review.reviewer.profile.display_name }}</strong>
+              <span class="text-warning ms-2">{% for _ in review.stars %}<i class="bi bi-star-fill"></i>{% endfor %}{% for _ in review.empty_stars %}<i class="bi bi-star"></i>{% endfor %}</span></div>
+            <div class="small text-muted">{{ review.created_at|date:"d/m/Y" }} · {{ review.session.topic }}</div>
+            {% if review.comment %}<p class="mb-0 mt-1">{{ review.comment }}</p>{% endif %}
+          </div>
+        </div>
+        {% empty %}<p class="text-muted small mb-0">Aucun avis pour le moment.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

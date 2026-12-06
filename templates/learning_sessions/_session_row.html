@@ -1,0 +1,12 @@
+<a href="{{ s.get_absolute_url }}" class="d-flex gap-3 align-items-center py-2 border-bottom text-decoration-none text-body">
+  <div class="timeline-date p-2"><div class="day">{{ s.scheduled_at|date:"d" }}</div><div class="small">{{ s.scheduled_at|date:"M Y" }}</div></div>
+  <div class="flex-grow-1">
+    <div class="fw-semibold">{{ s.topic }}</div>
+    <div class="small text-muted">
+      <i class="bi bi-clock"></i> {{ s.scheduled_at|date:"H:i" }} · {{ s.duration_minutes }} min ·
+      <i class="bi {% if s.mode == 'online' %}bi-camera-video{% else %}bi-geo-alt{% endif %}"></i> {{ s.get_mode_display }}
+      {% if s.exchange %} · avec {% if s.exchange.sender == user %}{{ s.exchange.receiver.username }}{% else %}{{ s.exchange.sender.username }}{% endif %}{% endif %}
+    </div>
+  </div>
+  <span class="badge bg-{{ s.status_color }}">{{ s.get_status_display }}</span>
+</a>

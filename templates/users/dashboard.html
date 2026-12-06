@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="welcome-banner p-4 p-lg-5 mb-4" data-reveal>
+    <div class="d-flex align-items-center gap-3 flex-wrap position-relative" style="z-index:1">
+      {% include "partials/avatar.html" with u=user size=72 %}
+      <div class="flex-grow-1">
+        <h1 class="h2 fw-bold mb-1">Bonjour {{ user.first_name|default:user.username }} 👋</h1>
+        <div class="opacity-75">
+          {% with avg=user.profile.average_rating %}{% if avg %}<i class="bi bi-star-fill text-warning"></i> {{ avg }} de moyenne · {{ user.profile.review_count }} avis{% else %}Prêt(e) pour un nouvel échange ?{% endif %}{% endwith %}
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'skills:matches' %}" class="btn btn-light fw-semibold text-brand"><i class="bi bi-stars me-1"></i>Mes correspondances</a>
+        <a href="{% url 'chat:inbox' %}" class="btn btn-outline-light position-relative"><i class="bi bi-chat-dots me-1"></i>Messages
+          {% if unread_message_count %}<span class="nav-badge" style="top:-6px;right:-6px">{{ unread_message_count }}</span>{% endif %}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><a href="{% url 'chat:friends' %}" class="card card-hover stat-card p-3 text-decoration-none text-body h-100">
+      <div class="d-flex align-items-center gap-3"><span class="icon bg-brand-soft text-brand"><i class="bi bi-people-fill"></i></span>
+        <div><div class="value" data-count="{{ stats.friends }}">0</div><div class="small text-muted">Amis</div></div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="{% url 'exchanges:list' %}" class="card card-hover stat-card p-3 text-decoration-none text-body h-100">
+      <div class="d-flex align-items-center gap-3"><span class="icon" style="background:#dcfce7;color:#16a34a"><i class="bi bi-arrow-left-right"></i></span>
+        <div><div class="value" data-count="{{ stats.active_exchanges }}">0</div><div class="small text-muted">Échanges actifs</div></div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="{% url 'learning_sessions:list' %}" class="card card-hover stat-card p-3 text-decoration-none text-body h-100">
+      <div class="d-flex align-items-center gap-3"><span class="icon" style="background:#fef3c7;color:#d97706"><i class="bi bi-mortarboard-fill"></i></span>
+        <div><div class="value" data-count="{{ stats.sessions_done }}">0</div><div class="small text-muted">Séances terminées</div></div></div></a></div>
+    <div class="col-6 col-lg-3"><a href="{% url 'skills:my_skills' %}" class="card card-hover stat-card p-3 text-decoration-none text-body h-100">
+      <div class="d-flex align-items-center gap-3"><span class="icon" style="background:#fce7f3;color:#db2777"><i class="bi bi-lightbulb-fill"></i></span>
+        <div><div class="value" data-count="{{ stats.skills }}">0</div><div class="small text-muted">Compétences</div></div></div></a></div>
+  </div>
+
+  {% if not offered or not wanted %}
+  <div class="card p-3 mb-4 border-start border-4 border-warning d-flex flex-row justify-content-between align-items-center flex-wrap gap-2">
+    <span><i class="bi bi-info-circle text-warning me-1"></i> Ajoutez au moins une compétence <strong>maîtrisée</strong> et une compétence <strong>à apprendre</strong> pour recevoir des correspondances.</span>
+    <a href="{% url 'skills:add' %}" class="btn btn-sm btn-brand">Ajouter une compétence</a>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="section-title mb-0"><i class="bi bi-people-fill"></i>Mes amis</h2>
+          <a href="{% url 'chat:friends' %}" class="small fw-semibold">Tout voir <i class="bi bi-chevron-right"></i></a>
+        </div>
+        {% if friends %}
+        <div class="d-flex gap-4 overflow-auto pb-1 friend-strip">
+          {% for f in friends %}
+          <a href="{% url 'chat:start' f.username %}" class="text-center" style="width:72px" title="Discuter avec {{ f.profile.display_name }}">
+            {% include "partials/avatar.html" with u=f size=56 %}
+            <div class="small fw-semibold text-truncate mt-1">{{ f.first_name|default:f.username }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">Vos amis apparaîtront ici dès qu'un échange sera accepté.</p>
+        {% endif %}
+      </div>
+
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="section-title mb-0"><i class="bi bi-stars"></i>Vos meilleures correspondances</h2>
+          <a href="{% url 'skills:matches' %}" class="small fw-semibold">Tout voir <i class="bi bi-chevron-right"></i></a>
+        </div>
+        {% for m in matches %}
+        <div class="d-flex align-items-center gap-3 border-bottom py-2">
+          {% include "partials/avatar.html" with u=m size=44 %}
+          <div class="flex-grow-1">
+            <a href="{% url 'users:profile' m.username %}" class="fw-semibold text-decoration-none">{{ m.profile.display_name }}</a>
+            <div class="small">
+              {% for s in m.can_teach_me %}<span class="skill-chip offer">{{ s.name }}</span>{% endfor %}
+              <i class="bi bi-arrow-left-right text-muted mx-1"></i>
+              {% for s in m.wants_from_me %}<span class="skill-chip want">{{ s.name }}</span>{% endfor %}
+            </div>
+          </div>
+          <a href="{% url 'exchanges:create' m.username %}" class="btn btn-sm btn-outline-brand">Proposer</a>
+        </div>
+        {% empty %}
+        <p class="text-muted small mb-0">Aucune correspondance pour l'instant. <a href="{% url 'skills:explore' %}">Explorez la communauté</a>.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="section-title mb-0"><i class="bi bi-inbox"></i>Demandes reçues en attente</h2>
+          <a href="{% url 'exchanges:list' %}" class="small fw-semibold">Toutes <i class="bi bi-chevron-right"></i></a>
+        </div>
+        {% for ex in incoming %}
+        <a href="{{ ex.get_absolute_url }}" class="d-flex align-items-center gap-3 border-bottom py-2 text-decoration-none text-body">
+          {% include "partials/avatar.html" with u=ex.sender size=40 %}
+          <div class="flex-grow-1"><strong>{{ ex.sender.profile.display_name }}</strong>
+            <div class="small text-muted">veut apprendre <strong>{{ ex.requested_skill }}</strong> et propose <strong>{{ ex.offered_skill }}</strong></div></div>
+          <span class="btn btn-sm btn-brand">Répondre</span>
+        </a>
+        {% empty %}<p class="text-muted small mb-0">Aucune demande en attente.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4">
+        <h2 class="section-title mb-3"><i class="bi bi-calendar-event"></i>Prochaines séances</h2>
+        {% for s in upcoming_sessions %}
+        <a href="{{ s.get_absolute_url }}" class="d-flex gap-3 align-items-center py-2 border-bottom text-decoration-none text-body">
+          <div class="timeline-date p-2"><div class="day">{{ s.scheduled_at|date:"d" }}</div><div class="small">{{ s.scheduled_at|date:"M" }}</div></div>
+          <div><div class="fw-semibold">{{ s.topic|truncatechars:40 }}</div>
+            <div class="small text-muted">{{ s.scheduled_at|date:"H:i" }} · <span class="badge bg-{{ s.status_color }}">{{ s.get_status_display }}</span></div></div>
+        </a>
+        {% empty %}<p class="text-muted small mb-0">Aucune séance prévue.</p>{% endfor %}
+      </div>
+
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="section-title mb-0"><i class="bi bi-lightbulb"></i>Mes compétences</h2>
+          <a href="{% url 'skills:my_skills' %}" class="small fw-semibold">Gérer</a>
+        </div>
+        <div class="small text-muted mb-1">J'enseigne</div>
+        <div class="mb-2">{% for us in offered %}<span class="skill-chip offer">{{ us.skill.name }}</span>{% empty %}<span class="small text-muted">—</span>{% endfor %}</div>
+        <div class="small text-muted mb-1">J'apprends</div>
+        <div>{% for us in wanted %}<span class="skill-chip want">{{ us.skill.name }}</span>{% empty %}<span class="small text-muted">—</span>{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

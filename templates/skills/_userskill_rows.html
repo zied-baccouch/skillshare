@@ -1,0 +1,16 @@
+{% for us in entries %}
+<div class="d-flex align-items-start gap-2 border-bottom py-2">
+  <div class="flex-grow-1">
+    <a href="{% url 'skills:detail' us.skill.pk %}" class="fw-semibold text-decoration-none">{{ us.skill.name }}</a>
+    <span class="badge bg-light text-dark border ms-1">{{ us.get_level_display }}</span>
+    {% if us.skill.category %}<span class="small text-muted ms-1">{{ us.skill.category }}</span>{% endif %}
+    {% if us.description %}<div class="small text-muted">{{ us.description|truncatechars:120 }}</div>{% endif %}
+  </div>
+  <a href="{% url 'skills:edit' us.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></a>
+  <form method="post" action="{% url 'skills:delete' us.pk %}" data-confirm="Retirer « {{ us.skill.name }} » de vos compétences ?">
+    {% csrf_token %}<button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button>
+  </form>
+</div>
+{% empty %}
+<p class="text-muted small mb-0">Aucune compétence pour l'instant.</p>
+{% endfor %}

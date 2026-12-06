@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Mes compétences{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 fw-bold mb-0">Mes compétences</h1>
+    <a href="{% url 'skills:add' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Ajouter</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0"><i class="bi bi-mortarboard text-success me-1"></i>Je maîtrise</h2>
+          <a href="{% url 'skills:add' %}?kind=offer" class="btn btn-sm btn-outline-success"><i class="bi bi-plus"></i></a>
+        </div>
+        {% include "skills/_userskill_rows.html" with entries=offered %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0"><i class="bi bi-book text-warning me-1"></i>Je veux apprendre</h2>
+          <a href="{% url 'skills:add' %}?kind=want" class="btn btn-sm btn-outline-warning"><i class="bi bi-plus"></i></a>
+        </div>
+        {% include "skills/_userskill_rows.html" with entries=wanted %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mes séances{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px">
+  <h1 class="h3 fw-bold mb-4">Mes séances d'apprentissage</h1>
+
+  {% if to_complete %}
+  <div class="card p-4 mb-4 border-start border-4 border-primary">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-flag me-1"></i>À clôturer et évaluer</h2>
+    {% for s in to_complete %}{% include "learning_sessions/_session_row.html" %}{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-event me-1"></i>À venir</h2>
+    {% for s in upcoming %}{% include "learning_sessions/_session_row.html" %}
+    {% empty %}<p class="text-muted small mb-0">Aucune séance à venir. Planifiez-en une depuis un <a href="{% url 'exchanges:list' %}">échange accepté</a>.</p>{% endfor %}
+  </div>
+
+  <div class="card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history me-1"></i>Historique</h2>
+    {% for s in past %}{% include "learning_sessions/_session_row.html" %}
+    {% empty %}<p class="text-muted small mb-0">Aucune séance passée.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

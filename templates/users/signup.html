@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="card auth-card no-reveal w-100 mx-auto" style="max-width:1000px" data-reveal>
+    <div class="row g-0">
+      {% include "users/_auth_side.html" with side_title="Rejoignez la communauté" side_text="Enseignez ce que vous savez, apprenez ce qui vous passionne. Gratuitement." %}
+      <div class="col-lg-7 p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">Créer un compte</h1>
+        <p class="text-muted mb-4">Moins d'une minute pour commencer.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form.visible_fields %}
+            <div class="{% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'password1' or field.name == 'password2' %}col-md-6{% else %}col-12{% endif %}">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for e in field.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="form-text mt-2"><i class="bi bi-shield-check me-1"></i>8 caractères minimum, pas uniquement des chiffres.</div>
+          <button class="btn btn-brand w-100 py-2 mt-4">Créer mon compte <i class="bi bi-arrow-right ms-1"></i></button>
+        </form>
+        <p class="text-center small mt-4 mb-0">Déjà inscrit ? <a href="{% url 'users:login' %}" class="fw-semibold">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

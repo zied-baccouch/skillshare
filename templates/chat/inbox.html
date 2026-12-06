@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Messages{% endblock %}
+{% block main_class %}py-3 py-lg-4{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row g-3 chat-layout">
+    {# ---- conversation list ---- #}
+    <div class="col-lg-4 h-100 {% if active %}d-none d-lg-block{% endif %}">
+      <div class="card no-reveal h-100 d-flex flex-column">
+        <div class="p-3 border-bottom">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h1 class="h5 fw-bold mb-0">Messages</h1>
+            <a href="{% url 'chat:friends' %}" class="btn btn-soft btn-sm"><i class="bi bi-people me-1"></i>Amis</a>
+          </div>
+          <div class="position-relative">
+            <i class="bi bi-search position-absolute text-muted" style="left:.9rem;top:.65rem"></i>
+            <input type="search" class="form-control ps-5" placeholder="Rechercher une discussion" data-filter=".conv-item">
+          </div>
+        </div>
+        <div class="chat-sidebar flex-grow-1 p-2">
+          {% for c in conversations %}
+          {% if c.user_a == user %}{% with o=c.user_b %}{% include "chat/_conv_item.html" %}{% endwith %}
+          {% else %}{% with o=c.user_a %}{% include "chat/_conv_item.html" %}{% endwith %}{% endif %}
+          {% empty %}
+          <div class="empty-state"><i class="bi bi-chat-square-heart"></i>
+            <p class="mt-2 small">Aucune discussion.<br>Une discussion s'ouvre automatiquement dès qu'un échange est accepté.</p>
+            <a href="{% url 'chat:friends' %}" class="btn btn-brand btn-sm">Voir mes amis</a></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {# ---- active conversation ---- #}
+    <div class="col-lg-8 h-100 {% if not active %}d-none d-lg-block{% endif %}">
+      <div class="card no-reveal h-100 overflow-hidden">
+        {% if active %}
+          {% url 'chat:inbox' as back_url %}
+          {% include "chat/_chat_box.html" with conv=active other=other can_write=can_write back_url=back_url %}
+        {% else %}
+          <div class="h-100 d-flex align-items-center justify-content-center">
+            <div class="empty-state">
+              <i class="bi bi-chat-dots"></i>
+              <h2 class="h5 fw-bold text-body mt-2">Vos discussions</h2>
+              <p class="small mb-0">Sélectionnez une discussion pour commencer à écrire.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if active %}<script src="{% static 'js/chat.js' %}?v=2"></script>{% endif %}{% endblock %}

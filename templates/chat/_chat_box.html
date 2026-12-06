@@ -1,0 +1,39 @@
+{# Params: conv, other, can_write, (optional) back_url #}
+<div class="chat-box" data-chat
+     data-messages-url="{% url 'chat:messages' conv.pk %}" data-send-url="{% url 'chat:send' conv.pk %}">
+  <div class="chat-header">
+    {% if back_url %}<a href="{{ back_url }}" class="btn btn-light btn-icon rounded-circle d-lg-none"><i class="bi bi-arrow-left"></i></a>{% endif %}
+    <span class="avatar-wrap">{% include "partials/avatar.html" with u=other size=42 %}</span>
+    <div class="flex-grow-1 min-w-0">
+      <a href="{% url 'users:profile' other.username %}" class="fw-bold text-decoration-none text-body">{{ other.profile.display_name }}</a>
+      <div class="small text-muted text-truncate">
+        {% if conv.kind == "session" %}<i class="bi bi-camera-video me-1"></i>Séance : {{ conv.session.topic }}
+        {% else %}<i class="bi bi-people me-1"></i>Discussion privée · @{{ other.username }}{% endif %}
+      </div>
+    </div>
+    {% if conv.kind == "session" %}
+      <a href="{{ conv.session.get_absolute_url }}" class="btn btn-soft btn-sm"><i class="bi bi-calendar-event me-1"></i>Séance</a>
+    {% else %}
+      <a href="{% url 'users:profile' other.username %}" class="btn btn-soft btn-sm"><i class="bi bi-person me-1"></i>Profil</a>
+    {% endif %}
+  </div>
+
+  <div class="chat-messages">
+    <div class="chat-empty"><div class="spinner-border spinner-border-sm text-primary"></div></div>
+  </div>
+
+  <div class="chat-readonly text-center small text-muted py-3 border-top {% if can_write %}d-none{% endif %}">
+    <i class="bi bi-lock me-1"></i>{{ conv.write_blocked_reason }}
+  </div>
+  <form class="chat-input {% if not can_write %}d-none{% endif %}" autocomplete="off">
+    {% csrf_token %}
+    <div class="emoji-panel">
+      {% for e in "😀😂😍🤩👍🙏👏🔥💯🎉✅💜🤔😅📚💡" %}<button type="button">{{ e }}</button>{% endfor %}
+    </div>
+    <div class="d-flex align-items-end gap-2">
+      <button type="button" class="btn btn-light btn-icon rounded-circle btn-emoji" title="Emojis"><i class="bi bi-emoji-smile"></i></button>
+      <textarea class="form-control" rows="1" placeholder="Écrire un message…  (Entrée pour envoyer)" maxlength="2000"></textarea>
+      <button class="btn btn-brand btn-send" title="Envoyer"><i class="bi bi-send-fill"></i></button>
+    </div>
+  </form>
+</div>

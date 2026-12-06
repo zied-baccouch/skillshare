@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Modifier{% else %}Ajouter{% endif %} une compétence{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px">
+  <div class="card p-4 p-md-5">
+    <h1 class="h4 fw-bold mb-4">{% if entry %}Modifier « {{ entry.skill.name }} »{% else %}Ajouter une compétence{% endif %}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <datalist id="skill-options">{% for s in all_skills %}<option value="{{ s.name }}">{% endfor %}</datalist>
+      <div class="d-flex gap-2">
+        <button class="btn btn-brand px-4">Enregistrer</button>
+        <a href="{% url 'skills:my_skills' %}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

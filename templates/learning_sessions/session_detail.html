@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ session.topic }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:820px">
+  <nav class="small mb-2"><a href="{% url 'learning_sessions:list' %}">Mes séances</a> / <a href="{{ session.exchange.get_absolute_url }}">Échange #{{ session.exchange.pk }}</a></nav>
+
+  <div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <h1 class="h4 fw-bold mb-1">{{ session.topic }}</h1>
+        <div class="text-muted">avec <a href="{% url 'users:profile' other.username %}">{{ other.profile.display_name }}</a> · proposée par {{ session.proposed_by.username }}</div>
+      </div>
+      <span class="badge fs-6 bg-{{ session.status_color }}">{{ session.get_status_display }}</span>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-sm-6"><div class="bg-brand-soft rounded p-3"><i class="bi bi-calendar3 me-2"></i><strong>{{ session.scheduled_at|date:"l d F Y" }}</strong></div></div>
+      <div class="col-sm-6"><div class="bg-brand-soft rounded p-3"><i class="bi bi-clock me-2"></i><strong>{{ session.scheduled_at|date:"H:i" }} – {{ session.ends_at|date:"H:i" }}</strong> ({{ session.duration_minutes }} min)</div></div>
+      <div class="col-12"><div class="bg-brand-soft rounded p-3">
+        <i class="bi {% if session.mode == 'online' %}bi-camera-video{% else %}bi-geo-alt{% endif %} me-2"></i><strong>{{ session.get_mode_display }}</strong>
+        {% if session.location %} — {% if session.mode == 'online' and session.location|slice:":4" == "http" %}<a href="{{ session.location }}" target="_blank" rel="noopener">{{ session.location }}</a>{% else %}{{ session.location }}{% endif %}{% endif %}
+      </div></div>
+    </div>
+    {% if session.notes %}<p class="mt-3 mb-0">{{ session.notes|linebreaksbr }}</p>{% endif %}
+    {% if session.cancel_reason %}<div class="alert alert-secondary mt-3 mb-0"><strong>Motif d'annulation :</strong> {{ session.cancel_reason }}</div>{% endif %}
+
+    {% if can_confirm or can_cancel or can_complete or can_edit %}
+    <div class="d-flex gap-2 flex-wrap mt-4 pt-3 border-top">
+      {% if can_confirm %}
+      <form method="post" action="{% url 'learning_sessions:confirm' session.pk %}">{% csrf_token %}
+        <button class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Confirmer la séance</button></form>
+      {% endif %}
+      {% if can_complete %}
+      <form method="post" action="{% url 'learning_sessions:complete' session.pk %}">{% csrf_token %}
+        <button class="btn btn-primary"><i class="bi bi-flag me-1"></i>Marquer comme terminée</button></form>
+      {% endif %}
+      {% if can_edit %}<a href="{% url 'learning_sessions:edit' session.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i>Modifier</a>{% endif %}
+      {% if can_cancel %}
+      <button class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#cancel-box"><i class="bi bi-x-lg me-1"></i>Annuler</button>
+      {% endif %}
+    </div>
+    {% if can_cancel %}
+    <form method="post" action="{% url 'learning_sessions:cancel' session.pk %}" id="cancel-box" class="collapse mt-3">
+      {% csrf_token %}
+      <div class="input-group">{{ cancel_form.reason }}<button class="btn btn-danger">Confirmer l'annulation</button></div>
+    </form>
+    {% endif %}
+    {% elif session.status == "proposed" and session.proposed_by == user %}
+    <p class="text-muted small mt-3 mb-0"><i class="bi bi-hourglass-split"></i> En attente de confirmation par {{ other.profile.display_name }}.</p>
+    {% endif %}
+  </div>
+
+  {# ---- Session chat: opens when the session starts ---- #}
+  <div id="chat" class="mb-4">
+  {% if conversation %}
+    <div class="card overflow-hidden" style="height:520px">
+      {% include "chat/_chat_box.html" with conv=conversation other=other can_write=True %}
+    </div>
+  {% elif session.status == "confirmed" %}
+    <div class="card chat-locked">
+      <div><span class="lock-icon"><i class="bi bi-chat-dots"></i></span></div>
+      <h2 class="h5 fw-bold mt-3 mb-1">La discussion de séance s'ouvrira au début de la séance</h2>
+      <p class="text-muted small mb-2">{{ session.scheduled_at|date:"l d F Y à H:i" }}</p>
+      <div class="countdown text-gradient" data-countdown="{{ session.scheduled_at|date:'c' }}">--:--:--</div>
+      <a href="{% url 'chat:start' other.username %}" class="btn btn-soft btn-sm mt-3"><i class="bi bi-chat me-1"></i>En attendant, discuter en privé</a>
+    </div>
+  {% elif session.status == "proposed" %}
+    <div class="card chat-locked">
+      <div><span class="lock-icon"><i class="bi bi-lock"></i></span></div>
+      <h2 class="h5 fw-bold mt-3 mb-1">Discussion de séance verrouillée</h2>
+      <p class="text-muted small mb-0">Elle s'ouvrira au début de la séance, une fois celle-ci confirmée.</p>
+    </div>
+  {% endif %}
+  </div>
+
+  {% if session.status == "completed" %}
+  <div class="card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-star me-1"></i>Évaluations</h2>
+    {% for review in reviews %}
+    <div class="d-flex gap-3 border-bottom py-2">
+      {% include "partials/avatar.html" with u=review.reviewer size=40 %}
+      <div><strong>{{ review.reviewer.profile.display_name }}</strong>
+        <span class="text-warning ms-2">{% for _ in review.stars %}<i class="bi bi-star-fill"></i>{% endfor %}{% for _ in review.empty_stars %}<i class="bi bi-star"></i>{% endfor %}</span>
+        {% if review.comment %}<p class="mb-0 small">{{ review.comment }}</p>{% endif %}</div>
+    </div>
+    {% empty %}<p class="text-muted small">Aucune évaluation pour le moment.</p>{% endfor %}
+
+    {% if can_review %}
+    <form method="post" action="{% url 'learning_sessions:review' session.pk %}" class="mt-3">
+      {% csrf_token %}
+      <label class="form-label fw-semibold">Évaluez votre séance avec {{ other.profile.display_name }}</label>
+      <div class="star-rating mb-2">
+        {% for i in "54321" %}
+        <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" required>
+        <label for="star{{ i }}" title="{{ i }} / 5"><i class="bi bi-star-fill"></i></label>
+        {% endfor %}
+      </div>
+      {{ review_form.comment }}
+      <button class="btn btn-brand mt-2">Envoyer l'évaluation</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if conversation %}<script src="{% static 'js/chat.js' %}?v=2"></script>{% endif %}{% endblock %}

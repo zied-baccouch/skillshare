@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Proposer un échange{% endblock %}
+{% block content %}
+<div class="container" style="max-width:680px">
+  <div class="card p-4 p-md-5">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      {% include "partials/avatar.html" with u=receiver size=56 %}
+      <div><h1 class="h4 fw-bold mb-0">Proposer un échange</h1>
+        <div class="text-muted">à <a href="{% url 'users:profile' receiver.username %}">{{ receiver.profile.display_name }}</a></div></div>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-brand px-4"><i class="bi bi-send me-1"></i>Envoyer la demande</button>
+        <a href="{% url 'users:profile' receiver.username %}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
